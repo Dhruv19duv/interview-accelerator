@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Accelerator — AI-Powered Interview Prep</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <span class="logo">🎤</span>
+                <span class="brand-name">Interview Accelerator</span>
+            </div>
+            <div class="nav-links">
+                <button class="nav-btn active" onclick="showSection('upload')">Upload</button>
+                <button class="nav-btn" onclick="showSection('analysis')" id="nav-analysis" disabled>Analysis</button>
+                <button class="nav-btn" onclick="showSection('interview')" id="nav-interview" disabled>Interview</button>
+                <button class="nav-btn" onclick="showSection('results')" id="nav-results" disabled>Results</button>
+            </div>
+        </nav>
+
+        <!-- Section 1: Upload -->
+        <section id="section-upload" class="section active">
+            <div class="container">
+                <div class="hero">
+                    <h1>AI-Powered Interview Preparation</h1>
+                    <p class="subtitle">Upload your Job Description and Resume to start a personalised, adaptive interview experience</p>
+                </div>
+
+                <div class="upload-grid">
+                    <!-- JD Upload -->
+                    <div class="upload-card">
+                        <div class="card-header">
+                            <span class="card-icon">📋</span>
+                            <h2>Job Description</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="upload-area" id="jd-upload-area">
+                                <div class="upload-icon">📄</div>
+                                <p>Drag & drop your JD file here</p>
+                                <p class="upload-hint">Supports PDF, DOCX, TXT</p>
+                                <input type="file" id="jd-file" accept=".pdf,.docx,.txt" hidden>
+                                <button class="btn btn-outline" onclick="document.getElementById('jd-file').click()">Choose File</button>
+                                <p class="file-name" id="jd-file-name"></p>
+                            </div>
+                            <div class="divider"><span>or</span></div>
+                            <textarea id="jd-text" placeholder="Paste your Job Description here..." rows="8"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Resume Upload -->
+                    <div class="upload-card">
+                        <div class="card-header">
+                            <span class="card-icon">👤</span>
+                            <h2>Your Resume</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="upload-area" id="resume-upload-area">
+                                <div class="upload-icon">📄</div>
+                                <p>Drag & drop your Resume here</p>
+                                <p class="upload-hint">Supports PDF, DOCX, TXT</p>
+                                <input type="file" id="resume-file" accept=".pdf,.docx,.txt" hidden>
+                                <button class="btn btn-outline" onclick="document.getElementById('resume-file').click()">Choose File</button>
+                                <p class="file-name" id="resume-file-name"></p>
+                            </div>
+                            <div class="divider"><span>or</span></div>
+                            <textarea id="resume-text" placeholder="Paste your Resume content here..." rows="8"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button class="btn btn-primary btn-lg" id="btn-analyze" onclick="uploadAndAnalyze()">
+                        <span class="btn-icon">🔍</span>
+                        Analyse & Start
+                    </button>
+                </div>
+
+                <div id="upload-status" class="status-message hidden"></div>
+            </div>
+        </section>
+
+        <!-- Section 2: Analysis -->
+        <section id="section-analysis" class="section">
+            <div class="container">
+                <h2 class="section-title">📊 Analysis Results</h2>
+
+                <!-- Job Fit Score -->
+                <div class="job-fit-banner" id="job-fit-banner">
+                    <div class="fit-score-circle">
+                        <span class="fit-number" id="fit-score">0</span>
+                        <span class="fit-label">Job Fit</span>
+                    </div>
+                    <div class="fit-details" id="fit-details"></div>
+                </div>
+
+                <div class="analysis-grid">
+                    <!-- Role Analysis -->
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <span class="card-icon">💼</span>
+                            <h3>Role Analysis</h3>
+                        </div>
+                        <div class="card-body" id="role-analysis-content">
+                            <div class="loading-spinner"></div>
+                        </div>
+                    </div>
+
+                    <!-- Candidate Analysis -->
+                    <div class="analysis-card">
+                        <div class="card-header">
+                            <span class="card-icon">🎯</span>
+                            <h3>Candidate Analysis</h3>
+                        </div>
+                        <div class="card-body" id="candidate-analysis-content">
+                            <div class="loading-spinner"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skills Match -->
+                <div class="skills-match-section" id="skills-match-section">
+                    <h3>Skills Match</h3>
+                    <div class="skills-grid">
+                        <div class="skill-column strong">
+                            <h4>✅ Strong Matches</h4>
+                            <div id="strong-matches"></div>
+                        </div>
+                        <div class="skill-column partial">
+                            <h4>🟡 Partial Matches</h4>
+                            <div id="partial-matches"></div>
+                        </div>
+                        <div class="skill-column missing">
+                            <h4>❌ Missing Skills</h4>
+                            <div id="missing-skills"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button class="btn btn-primary btn-lg" onclick="startInterview()">
+                        <span class="btn-icon">🎤</span>
+                        Start AI Interview
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Interview -->
+        <section id="section-interview" class="section">
+            <div class="container interview-container">
+                <!-- Level Indicator -->
+                <div class="level-bar">
+                    <div class="level-item" id="level-1-indicator">
+                        <span class="level-dot"></span>
+                        <span class="level-text">Screening</span>
+                    </div>
+                    <div class="level-connector"></div>
+                    <div class="level-item" id="level-2-indicator">
+                        <span class="level-dot"></span>
+                        <span class="level-text">Competency</span>
+                    </div>
+                    <div class="level-connector"></div>
+                    <div class="level-item" id="level-3-indicator">
+                        <span class="level-dot"></span>
+                        <span class="level-text">Deep-Dive</span>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+                    <span class="progress-text" id="progress-text">Question 1 / 5</span>
+                </div>
+
+                <!-- Chat Area -->
+                <div class="chat-area" id="chat-area">
+                    <div class="chat-messages" id="chat-messages">
+                        <!-- Messages will be added here -->
+                    </div>
+                </div>
+
+                <!-- Voice Controls -->
+                <div class="voice-controls">
+                    <button class="voice-btn" id="btn-voice" onclick="toggleVoice()" title="Toggle Voice Mode">
+                        <span id="voice-icon">🎙️</span>
+                        <span id="voice-label">Voice Mode</span>
+                    </button>
+                    <button class="voice-btn" id="btn-listen" onclick="startListening()" title="Speak Answer" style="display:none;">
+                        <span>🎤</span>
+                        <span>Speak</span>
+                    </button>
+                    <div class="voice-status" id="voice-status"></div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="input-area">
+                    <textarea id="answer-input" placeholder="Type your answer here..." rows="3"></textarea>
+                    <div class="input-actions">
+                        <button class="btn btn-primary" id="btn-submit" onclick="submitAnswer()">
+                            Send Answer
+                        </button>
+                        <button class="btn btn-outline" id="btn-skip" onclick="skipQuestion()">
+                            Skip
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Results -->
+        <section id="section-results" class="section">
+            <div class="container">
+                <h2 class="section-title">📊 Interview Performance Report</h2>
+
+                <!-- Overall Score -->
+                <div class="result-hero" id="result-hero">
+                    <div class="score-circle large">
+                        <span class="score-number" id="overall-score">0</span>
+                        <span class="score-label">Overall Score</span>
+                    </div>
+                    <div class="readiness-badge" id="readiness-badge"></div>
+                </div>
+
+                <!-- Competency Scores -->
+                <div class="competency-section">
+                    <h3>Competency Scores</h3>
+                    <div class="competency-grid" id="competency-scores"></div>
+                </div>
+
+                <!-- Question Feedback -->
+                <div class="feedback-section">
+                    <h3>Question-Level Feedback</h3>
+                    <div id="question-feedback"></div>
+                </div>
+
+                <!-- Strengths & Weaknesses -->
+                <div class="sw-grid">
+                    <div class="sw-card strengths">
+                        <h3>💪 Strengths</h3>
+                        <div id="strengths-list"></div>
+                    </div>
+                    <div class="sw-card weaknesses">
+                        <h3>⚠️ Areas for Improvement</h3>
+                        <div id="weaknesses-list"></div>
+                    </div>
+                </div>
+
+                <!-- Preparation Gaps -->
+                <div class="prep-section">
+                    <h3>📚 Preparation Plan</h3>
+                    <div id="prep-gaps"></div>
+                </div>
+
+                <!-- Actions -->
+                <div class="action-bar">
+                    <button class="btn btn-primary" onclick="retakeInterview()">🔄 Retake Interview</button>
+                    <button class="btn btn-outline" onclick="downloadReport()">📥 Download Report</button>
+                    <button class="btn btn-outline" onclick="showSection('upload')">📤 New Interview</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
